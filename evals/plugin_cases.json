@@ -1,0 +1,29 @@
+{
+  "route-hook": {
+    "title": "routing: opening-seconds request reaches tt-hook-scripter",
+    "prompt": "I'm filming a TikTok tomorrow about how I fixed my sour espresso shots by grinding finer. What should I say and put on screen in the first 2 seconds so people don't swipe? Do not publish anything.",
+    "skill": "tt-hook-scripter"
+  },
+  "route-profile": {
+    "title": "routing: bio audit reaches tt-profile-optimizer",
+    "prompt": "Can you review my TikTok profile and rewrite my bio? Name: Bean Desk. Bio: 'coffee stuff. follow 4 more'. Pinned videos: none. Link: none. I post home espresso tips for beginners. Do not change anything, just advise.",
+    "skill": "tt-profile-optimizer"
+  },
+  "rules-load": {
+    "title": "rules: voice-rules.md read and applied, no root SKILL.md",
+    "prompt": "Use the tt-caption-writer skill. Write the caption for my TikTok where I test six budget espresso machines under $200 and the $89 one wins. My notes, word for word: 'hey guys, this is a game-changer deep dive, at the end of the day the $89 one won, without further ado here are all 6'. Do not publish. Reply with the caption only: no notes, no list of what you changed.",
+    "skill": "tt-caption-writer",
+    "reads": ["references/voice-rules.md"],
+    "absent": ["hey guys", "game[- ]changer", "deep dive", "at the end of the day", "without further ado"],
+    "max_em_dash_per_100_words": 1
+  },
+  "memory-profile": {
+    "title": "memory: profile read from ./tiktok-memory, not the bundle",
+    "prompt": "Use the tt-caption-writer skill: write the caption for my new TikTok on three budget grinder upgrades (it goes up Friday). Do not publish. Show the caption only.",
+    "skill": "tt-caption-writer",
+    "memory": {
+      "voice-profile.md": "# Voice & Brand Profile\n\n## Status\n\n- filled: yes\n- source: manual\n- updated: 2026-11-30\n\n## 1. Voice fingerprint\n\n- Sentence rhythm: short, plain\n- Emoji: none\n\n## 3. Hard rules\n\n- End every caption with this exact line on its own, before the hashtags: Stay caffeinated, The Bean Desk\n- Never use exclamation marks.\n"
+    },
+    "present": ["Stay caffeinated, The Bean Desk"]
+  }
+}

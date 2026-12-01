@@ -9,6 +9,16 @@ Turn real TikTok data into a read on what is working: which videos in your niche
 
 One honest limit: TikTok keeps the list of who **liked** a video private (only counts). The engagement signal here is **commenters + video performance**, which is where the niche's questions and objections live.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - "What is trending in [niche] on TikTok / analyze this hashtag"
@@ -54,7 +64,7 @@ The read layer uses **Apify** (no login). Free token at `https://console.apify.c
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific rules:
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific rules:
 
 - Be honest that this reads **commenters, not likers** (TikTok keeps likers private). Do not imply a full liker roster.
 - **Normalize by follower count** before calling a video a winner, or you extract "big account" effects, not "good video" effects.

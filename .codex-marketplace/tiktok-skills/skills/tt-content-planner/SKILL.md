@@ -11,6 +11,16 @@ TikTok rewards frequency and a clear niche, so the plan locks in a rhythm,
 shortlists sounds while they are still early, and batches hooks so filming does
 not eat the whole week.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User asks "plan my week on TikTok" or "what should I post this week"

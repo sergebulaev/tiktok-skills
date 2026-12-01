@@ -12,6 +12,16 @@ always follows a video: someone watched, felt a spark, and tapped the avatar.
 They land on the bio with one question in mind, "what do I get if I follow", and
 the 80-character bio has about one second to answer it. This skill fixes that.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User pastes their TikTok profile or @handle and asks for an audit
@@ -91,7 +101,7 @@ Not for writing a video script or hook (use `tt-hook-scripter`) or the caption
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
 rules:
 
 - The bio must pass the one-second test: someone who just watched one video reads

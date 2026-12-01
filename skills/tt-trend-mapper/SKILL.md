@@ -11,6 +11,16 @@ twist is forgettable, and a trend forced onto a clashing niche reads as cringe
 and costs trust. This skill decides whether to ride, and if so, scripts the twist
 that makes the trend yours.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User saw a trending sound or format and wants to use it for their niche
@@ -91,7 +101,7 @@ Once a trend clears the fit check, build the ride as a hook (formula T10):
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
 rules:
 
 - A trend with no niche fit gets a skip recommendation. Do not force it.

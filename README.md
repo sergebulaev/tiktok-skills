@@ -254,6 +254,23 @@ Every skill follows these rules automatically:
 6. The hook is the first 1-3 seconds of the video, not the caption. Spoken line and on-screen text differ.
 7. Caption <= 2,200 chars (API). 3 to 5 mixed-reach hashtags at the end.
 
+**Where the rules live.** Claude Code loads each `skills/<name>/SKILL.md`, not the
+bundle's root `SKILL.md`, so every skill opens by reading
+[`references/voice-rules.md`](references/voice-rules.md) and
+[`references/operating-rules.md`](references/operating-rules.md) itself.
+`python3 evals/plugin_evals.py` runs the skills as an installed plugin with the
+root file removed and checks the rules still apply.
+
+## Your Voice Profile survives updates
+
+A plugin update replaces the bundle's whole folder, so the skills never write
+your filled profile into it. `tt-humanizer --mode profile` writes it to your
+memory folder instead: `./tiktok-memory/` in your working folder if you made
+one, else the plugin's own data folder (`~/.claude/plugins/data/...`), which
+updates leave alone. Set `TIKTOK_MEMORY_DIR` in your shell to choose the place.
+A profile you already filled in `references/voice-profile.md` keeps being read
+until the next refresh moves it. Details: [`references/memory.md`](references/memory.md).
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -272,6 +289,8 @@ Every skill follows these rules automatically:
 - [`references/hook-formulas.md`](references/hook-formulas.md) - the 10 TikTok 3-second hook formulas with goal tags (completion, saves, comments, shares)
 - [`references/algorithm-heuristics.md`](references/algorithm-heuristics.md) - 2026 TikTok ranking signals: completion rate, rewatch, shares, sound timing
 - [`references/voice-rules.md`](references/voice-rules.md) - the canonical voice rules every skill inherits (spoken script, on-screen text, caption)
+- [`references/operating-rules.md`](references/operating-rules.md) - the approval flow, the video-only publish flow, runnable commands for `lib/`, URL shapes, known gotchas
+- [`references/memory.md`](references/memory.md) - where your filled Voice Profile lives, so a plugin update never wipes it
 
 ---
 
