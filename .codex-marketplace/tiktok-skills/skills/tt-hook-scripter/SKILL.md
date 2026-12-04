@@ -23,7 +23,8 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
 - The author's Voice Profile: run
   `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first: the lookup
-  starts in the current folder) and read the `(read)` paths it prints. Outside a
+  starts in the current folder) and read the `(read)` paths it prints. The folder on its `memory:` line
+  also holds the author's **rubric.md** and `gold/` (the `root` for `lib.memory`). Outside a
   Claude Code plugin use `python3 <bundle root>/scripts/memory.py where`. They
   live outside the bundle so an update cannot wipe them: `../../references/memory.md`.
 
@@ -76,6 +77,10 @@ Full skeletons (three layers each) in `../../references/hook-formulas.md`.
 
 ## Steps
 
+**Author memory (all drafts).** If the memory folder (see *Before you start*) holds an active **rubric.md**, open it and read every active rule before drafting. Those rules come before the bundle's voice rules: severe ones are hard rules, mild ones preferences. If `gold/` holds approved posts, read the newest few and match them; they are the author's real voice, stronger evidence than any profile line. Neither exists yet: say once that `tt-humanizer --mode rubric-setup` can build the rubric, then continue. Rules: `../../references/memory.md`.
+
+**Grounding (all drafts).** Opinions, quotes and figures come from what the user gave you or from the author's memory only. A point that needs the author's position, when they have not stated one, gets `[MY TAKE]` (or `[MY TAKE: on X]`), never an invented view. Every quote is checked word for word against the source before the draft is shown. Rules and checks: `../../references/source-grounding.md`.
+
 **Voice profile first (all drafts).** If the author's Voice Profile (see *Before you start*) has `filled: yes`, open that file and read all of it before drafting, and match the user's voice fingerprint, hard rules, and CTA/link style throughout. If it is not filled, mention once that `tt-humanizer --mode profile` can learn their voice from a few posts, then proceed with the generic voice rules.
 
 **Never invent the specifics.** The rules below ask for a concrete number, a date and a named entity, because that is what separates a real post from a generated one. Take them from what the user actually said in this conversation. **Do not invent a figure, a date, a client name or a result, and do not soften a vague claim into a plausible-looking number.** If the user has nothing concrete for a beat, ask them once, and if they still have nothing, drop the claim rather than decorate it. A published invented number is a retraction; a missing one is only a weaker post.
@@ -102,16 +107,20 @@ Full skeletons (three layers each) in `../../references/hook-formulas.md`.
    rules to strip script tells before it ever reaches camera: AI vocab by
    density, stacked triads, reveal bridges, sincerity openers, written-not-
    spoken phrasing. Make it sayable; never insert a punch line for rhythm.
-6. **Approval card.** Show: formula, the three layers, primary goal, the
+6. **Judge, then the approval card.** If the author has a rubric or gold posts, first hand the draft to `tt-humanizer --mode judge`: a clean-context check against their rules, at most 3 revise-and-judge rounds, then the draft goes to the author with whatever is still open (contract: `../tt-humanizer/sub-skills/judge.md`). No `[MY TAKE]` may remain on the card, and the card shows the judge result if one ran. Show: formula, the three layers, primary goal, the
    loop-close note, and an estimated hook duration.
 7. **Hand off.** Offer `tt-caption-writer` for the caption and settings, and
    `tt-content-planner` if they are batching multiple hooks.
+
+**After approval: keep the approved text.** Save it as a gold post with `lib.memory.add_gold(root, approved_text, source="approved", post_id=<postGroupId, if one came back>)`, `root` being the memory folder (if `where` said it does not exist yet, create it first, from the user's working folder: `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" init --plugin-data "${CLAUDE_PLUGIN_DATA}"`). If the author edits it before or after it goes out, `tt-humanizer --mode learn` compares the two, saves the final and proposes rubric amendments, written only on their yes.
 
 ## Hard rules
 
 Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
 rules:
 
+- Never write the author's opinion for them. No position in what they gave you: `[MY TAKE]`, resolved by the author before approval.
+- Quotes are copied word for word from the source, or not quoted at all.
 - The hook is the first 1-3 seconds of the **video**, not the caption. Never let
   the caption do the hook's job.
 - The spoken line and the on-screen text are two different jobs. Do not repeat the

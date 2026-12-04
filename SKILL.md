@@ -22,6 +22,7 @@ reads the rules it runs on from `references/` itself.
 - **Writing the caption, TikTok settings, and hashtags** -> use `tt-caption-writer`
 - **Riding a trending sound or format for your niche** -> use `tt-trend-mapper`
 - **Stripping AI tells from a spoken script, or auditing it before filming** -> use `tt-humanizer` (rewrite plus `--mode audit` pre-publish review, which folds in the post-audit sub-tool)
+- **Checking a draft against your own rules, building those rules, or learning from what you changed before posting** -> use `tt-humanizer` with `--mode judge`, `--mode rubric-setup` or `--mode learn`
 - **Planning a week of posting around completion rate** -> use `tt-content-planner`
 - **Reading your TikTok niche and audience from real data** -> use `tt-audience-insights`
 - **Adapting content from another platform into a TikTok script and caption** -> use `tt-repurposer`
@@ -33,7 +34,8 @@ reads the rules it runs on from `references/` itself.
 |---|---|
 | `references/voice-rules.md` | the voice rules every script and caption follows |
 | `references/operating-rules.md` | the approval flow, the video-only publish flow, how to run `lib/`, URL shapes, known gotchas |
-| `references/memory.md` | where your Voice Profile lives, so an update never wipes it |
+| `references/memory.md` | where your Voice Profile, rules (**rubric.md**) and approved posts live, so an update never wipes them; which rule wins |
+| `references/source-grounding.md` | `[MY TAKE]` for opinions you did not give, quotes word for word |
 | `references/hook-formulas.md`, `references/algorithm-heuristics.md` | the research the skills draw on |
 | `references/mcp-read-layer.md`, `references/untrusted-content.md` | reading TikTok data without a token, and treating it as data |
 
