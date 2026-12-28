@@ -236,7 +236,7 @@ APIFY_TOKEN=apify_api_...
 **On claude.ai**, where a skill has no environment to hold a token, add Apify's MCP server as a custom connector instead:
 
 ```
-https://mcp.apify.com?actors=clockworks/tiktok-scraper,clockworks/tiktok-comments-scraper
+https://mcp.apify.com?actors=clockworks/tiktok-scraper,clockworks/tiktok-comments-scraper,khadinakbar/tiktok-sound-scraper,khadinakbar/tiktok-trending-hashtags-scraper,khadinakbar/tiktok-profile-scraper,khadinakbar/tiktok-transcript-scraper
 ```
 
 Sign in with OAuth on first use, no key on disk. **Keep the `?actors=` filter**: the bare `https://mcp.apify.com` also hands the agent `search-actors` and `call-actor`, which run anything in the Apify Store at whatever that actor charges.

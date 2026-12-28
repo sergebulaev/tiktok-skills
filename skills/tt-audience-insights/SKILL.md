@@ -46,9 +46,9 @@ The read layer uses **Apify** (no login). Free token at `https://console.apify.c
 
 ## Steps
 
-1. **Pull the data.** Niche: `lib.ApifyClient().fetch_niche_videos(hashtag, max_items=20)`. Profile: `fetch_profile_videos(username)`. Comments: `fetch_video_comments(video_url)`. Falls back to pasted data if no token.
+1. **Pull the data.** Niche: `lib.ApifyClient().fetch_niche_videos(hashtag, max_items=20)`. Trending discovery: `fetch_trending_hashtags(country, industry)` and `fetch_trending_sounds(chart="viral50")`. Profile: `fetch_profile(username)` and `fetch_profile_videos(username)`. Comments: `fetch_video_comments(video_url)`. Falls back to pasted data if no token.
 2. **Rank by performance.** Sort by plays, then engagement rate (likes+comments over plays). Normalize against the author's follower count so a small creator's breakout is not buried under a big account.
-3. **Extract the pattern.** For the top videos, name the shared hook (first-second shape), the sound, the format (talking-head, text-overlay, skit), and the length. That is the repeatable part.
+3. **Extract the pattern.** For the top videos, name the shared hook (first-second shape), the sound, the format (talking-head, text-overlay, skit), and the length. Use `fetch_video_transcript(video_url)` on standout videos when available to read the spoken opening rather than relying only on the caption.
 4. **Note the sounds.** Recurring sounds across the top videos are a trend to ride; flag them for `tt-trend-mapper`.
 5. **Read the comments.** Cluster into questions, agreement, pushback. Recurring questions become video ideas (answer on camera); pinned/high-like comments show what the room cares about.
 6. **Build the action list.** Try-this (winning hook + sound), engage (specific commenters), answer-on-camera (a recurring question). Route to `tt-hook-scripter` / `tt-caption-writer`.
@@ -61,6 +61,11 @@ The read layer uses **Apify** (no login). Free token at `https://console.apify.c
 | `fetch_niche_videos(hashtag, max_items)` | top videos for a hashtag: text, plays, likes, comments, shares, author fans, sound |
 | `fetch_profile_videos(username, max_items)` | a profile's recent videos with the same fields |
 | `fetch_video_comments(video_url, max_items)` | comments (the engagement signal, since likers are private) |
+| `fetch_sound(sound_url)` | sound metadata, total usage count, and commercial-use flag |
+| `fetch_trending_sounds(chart, max_items)` | current US Viral 50 or Top 50 sound chart with rank and usage count |
+| `fetch_trending_hashtags(country, industry, time_period, max_items, rising_only)` | trending hashtags with post counts, views, and `trend_stage` |
+| `fetch_profile(username)` | public profile display name, 80-char bio, link, follower count, and verified status |
+| `fetch_video_transcript(video_url, language)` | spoken transcript and first-3-second hook from public captions |
 
 ## Hard rules
 

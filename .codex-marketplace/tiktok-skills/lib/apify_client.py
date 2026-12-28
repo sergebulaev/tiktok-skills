@@ -1,17 +1,26 @@
 """Apify read client for the TikTok Skills project.
 
-The read layer: scan a niche's videos, pull the commenters on a video, and read
-a profile's stats, so a skill can see what is working instead of guessing. Uses
-run-sync-get-dataset-items (one HTTP request, no polling).
+The read layer: scan a niche's videos, pull the commenters on a video, read
+sound usage and charts, check trending hashtags, read profile metadata, and
+pull a video's spoken transcript, so a skill can see what is working instead of
+guessing. Uses run-sync-get-dataset-items (one HTTP request, no polling).
 
 Auth: APIFY_TOKEN env var (or constructor arg). Free token at
 https://console.apify.com/account/integrations .
 
-Actors (verified live 2026-07-14):
+Actors:
   - clockworks/tiktok-scraper: hashtag/search/profile videos with playCount,
       diggCount (likes), commentCount, shareCount, authorMeta {name, fans}.
   - clockworks/tiktok-comments-scraper: comments on a video (cid, text,
       diggCount, uniqueId, replyCommentTotal).
+  - khadinakbar/tiktok-sound-scraper: sound usage counts, metadata, and
+      Top 50 / Viral 50 sound charts.
+  - khadinakbar/tiktok-trending-hashtags-scraper: Creative Center trending
+      hashtags by country and industry with post counts, views, and trend stage.
+  - khadinakbar/tiktok-profile-scraper: public profile metadata (display name,
+      bio, bio link, follower count, hearts, video count, verified status).
+  - khadinakbar/tiktok-transcript-scraper: spoken transcript and first-3-second
+      hook from a public video URL.
 
 What TikTok does NOT expose: who LIKED a video (platform wall - only counts). The
 engagement signal is COMMENTERS + video performance, not likers.
@@ -31,6 +40,10 @@ from ._env import load_env
 RUN_SYNC = "https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items"
 SCRAPER = "clockworks~tiktok-scraper"
 COMMENTS = "clockworks~tiktok-comments-scraper"
+SOUNDS = "khadinakbar~tiktok-sound-scraper"
+TRENDING_HASHTAGS = "khadinakbar~tiktok-trending-hashtags-scraper"
+PROFILE = "khadinakbar~tiktok-profile-scraper"
+TRANSCRIPT = "khadinakbar~tiktok-transcript-scraper"
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 CACHE_MAX_ENTRIES = 256
 CACHE_TTL_SECONDS = 6 * 60 * 60
@@ -89,6 +102,64 @@ def _comment(c: dict) -> dict:
         "pinned": c.get("pinnedByAuthor", False),
         "liked_by_author": c.get("likedByAuthor", False),
         "created_at": c.get("createTimeISO"),
+    }
+
+
+def _sound(s: dict) -> dict:
+    return {
+        "id": s.get("clipId"),
+        "title": s.get("title"),
+        "author": s.get("author"),
+        "usage_count": s.get("userCount", 0),
+        "duration_seconds": s.get("durationSeconds"),
+        "is_original": s.get("isOriginal", False),
+        "is_commerce": s.get("isCommerceMusic", False),
+        "chart": s.get("chart"),
+        "chart_rank": s.get("chartRank"),
+        "chart_trend": s.get("chartTrend"),
+        "url": s.get("soundUrl") or s.get("shareUrl"),
+    }
+
+
+def _trending_hashtag(h: dict) -> dict:
+    return {
+        "rank": h.get("rank"),
+        "name": h.get("hashtag_name"),
+        "posts": h.get("post_count", 0),
+        "views": h.get("video_views", 0),
+        "trend_stage": h.get("trend_stage"),
+        "trend_momentum": h.get("trend_momentum"),
+        "peak_day": h.get("peak_day"),
+        "industry": h.get("industry_name"),
+        "country": h.get("country_code"),
+    }
+
+
+def _profile(p: dict) -> dict:
+    return {
+        "username": p.get("username"),
+        "display_name": p.get("display_name"),
+        "bio": p.get("bio"),
+        "bio_link": p.get("bio_link"),
+        "followers": p.get("follower_count", 0),
+        "following": p.get("following_count", 0),
+        "hearts": p.get("heart_count", 0),
+        "videos": p.get("video_count", 0),
+        "verified": p.get("verified", False),
+        "is_private": p.get("is_private", False),
+        "url": p.get("profile_url"),
+    }
+
+
+def _transcript(t: dict) -> dict:
+    return {
+        "id": t.get("videoId"),
+        "url": t.get("url"),
+        "author": t.get("author"),
+        "hook": t.get("hook"),
+        "transcript": t.get("transcript"),
+        "language": t.get("language"),
+        "duration_seconds": t.get("durationSeconds"),
     }
 
 
@@ -172,6 +243,84 @@ class ApifyClient:
             return c
         rows = self._run(COMMENTS, {"postURLs": [video_url], "commentsPerPost": max_items})
         out = [_comment(c) for c in rows if isinstance(c, dict) and c.get("text")]
+        self._cput(ck, out)
+        return out
+
+    def fetch_sound(self, sound_url: str,
+                    force_refresh: bool = False) -> Optional[dict]:
+        """Metadata and usage count for one TikTok sound URL."""
+        ck = f"sound:{sound_url}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(SOUNDS, {"soundUrls": [sound_url], "outputMode": "sounds",
+                                  "maxSounds": 1})
+        out = next((_sound(s) for s in rows
+                    if isinstance(s, dict) and (s.get("clipId") or s.get("title"))), None)
+        self._cput(ck, out)
+        return out
+
+    def fetch_trending_sounds(self, chart: str = "viral50", max_items: int = 20,
+                              force_refresh: bool = False) -> list[dict]:
+        """Current TikTok US sound chart ('viral50' or 'top50')."""
+        ck = f"trending_sounds:{chart}:{max_items}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(SOUNDS, {"trendingCharts": [chart], "outputMode": "sounds",
+                                  "maxSounds": max_items})
+        out = [_sound(s) for s in rows
+               if isinstance(s, dict) and (s.get("clipId") or s.get("title"))]
+        self._cput(ck, out)
+        return out
+
+    def fetch_trending_hashtags(self, country: str = "US",
+                                industry: str = "All Industries",
+                                time_period: str = "7", max_items: int = 20,
+                                rising_only: bool = False,
+                                force_refresh: bool = False) -> list[dict]:
+        """Trending TikTok hashtags by country and industry with trend stage."""
+        ck = f"trending_hashtags:{country}:{industry}:{time_period}:{max_items}:{rising_only}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(TRENDING_HASHTAGS, {
+            "country": country,
+            "industry": industry,
+            "timePeriod": time_period,
+            "maxResults": max_items,
+            "risingOnly": rising_only,
+        })
+        out = [_trending_hashtag(h) for h in rows
+               if isinstance(h, dict) and h.get("hashtag_name")]
+        self._cput(ck, out)
+        return out
+
+    def fetch_profile(self, username: str,
+                      force_refresh: bool = False) -> Optional[dict]:
+        """Public profile metadata (display name, bio, link, followers). Pass without '@'."""
+        u = username.lstrip("@")
+        ck = f"profile_meta:{u}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(PROFILE, {"profiles": [u], "maxResults": 1})
+        out = next((_profile(p) for p in rows
+                    if isinstance(p, dict) and p.get("username")
+                    and p.get("profile_status") != "not_found"), None)
+        self._cput(ck, out)
+        return out
+
+    def fetch_video_transcript(self, video_url: str, language: str = "en",
+                               force_refresh: bool = False) -> Optional[dict]:
+        """Spoken transcript and first-3-second hook for a public TikTok video URL."""
+        ck = f"transcript:{video_url}:{language}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(TRANSCRIPT, {
+            "videoUrls": [video_url],
+            "language": language,
+            "transcriptMode": "captions-only",
+            "maxTranscripts": 1,
+        })
+        out = next((_transcript(t) for t in rows
+                    if isinstance(t, dict) and (t.get("transcript") or t.get("hook"))), None)
         self._cput(ck, out)
         return out
 
