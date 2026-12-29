@@ -90,7 +90,8 @@ parser makes no network calls, so resolve them by opening the link.
 
 ## Reading TikTok data
 
-`tt-audience-insights` reads through Apify
+`tt-audience-insights`, `tt-trend-mapper` and `tt-profile-optimizer` can read
+through Apify
 (`lib/apify_client.py`, gated on `APIFY_TOKEN`). On claude.ai, where there is no
 environment, read through the Apify MCP connector instead (`mcp-read-layer.md`).
 With neither, ask the user to paste what they see and say why; do not estimate

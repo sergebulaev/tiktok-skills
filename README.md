@@ -227,6 +227,8 @@ Setup: drop `PIXFARO_TOKEN=pf_live_...` into your `.env`. The thin client at `li
 
 `tt-audience-insights` scans a hashtag or a profile for videos with plays, likes, comments, shares and the sound, and pulls the commenters on a video. Without a read credential it asks you to paste what you can see, so nothing breaks.
 
+`tt-audience-insights` and `tt-trend-mapper` can also read trending hashtags and spoken hooks, and `tt-profile-optimizer` can read profile details. These are paid per result through the same Apify account.
+
 **With a shell**, drop a free token into your `.env`:
 
 ```
@@ -236,7 +238,7 @@ APIFY_TOKEN=apify_api_...
 **On claude.ai**, where a skill has no environment to hold a token, add Apify's MCP server as a custom connector instead:
 
 ```
-https://mcp.apify.com?actors=clockworks/tiktok-scraper,clockworks/tiktok-comments-scraper
+https://mcp.apify.com?actors=clockworks/tiktok-scraper,clockworks/tiktok-comments-scraper,khadinakbar/tiktok-trending-hashtags-scraper,khadinakbar/tiktok-profile-scraper,khadinakbar/tiktok-transcript-scraper
 ```
 
 Sign in with OAuth on first use, no key on disk. **Keep the `?actors=` filter**: the bare `https://mcp.apify.com` also hands the agent `search-actors` and `call-actor`, which run anything in the Apify Store at whatever that actor charges.

@@ -30,7 +30,7 @@ Not for writing a script (use `tt-hook-scripter`) or a caption (use `tt-caption-
 
 ## Setup (optional)
 
-The read layer uses **Apify** (no login). Free token at `https://console.apify.com/account/integrations`, set `APIFY_TOKEN`. Video scanning is about $1.70 per 1,000, comments about $0.50 per 1,000. No token? Paste the videos or comments and the skill runs the same analysis. **On claude.ai**, where a skill cannot hold a token, add Apify's MCP server as a custom connector instead and call `clockworks--tiktok-scraper` / `clockworks--tiktok-comments-scraper`, applying the mapping in `../../references/mcp-read-layer.md`. With neither, the skill asks you to paste what you can see.
+The read layer uses **Apify** (no login). Free token at `https://console.apify.com/account/integrations`, set `APIFY_TOKEN`. Video scanning is about $1.70 per 1,000, comments about $0.50 per 1,000. On Apify's free plan, trending hashtags are about $2 per 1,000, profile details about $3, and transcripts about $5.50. No token? Paste the videos or comments and the skill runs the same analysis. **On claude.ai**, where a skill cannot hold a token, add Apify's MCP server as a custom connector instead and call `clockworks--tiktok-scraper` / `clockworks--tiktok-comments-scraper` (or the hashtag, profile and transcript tools), applying the mapping in `../../references/mcp-read-layer.md`. With neither, the skill asks you to paste what you can see.
 
 ## Input
 
@@ -46,9 +46,9 @@ The read layer uses **Apify** (no login). Free token at `https://console.apify.c
 
 ## Steps
 
-1. **Pull the data.** Niche: `lib.ApifyClient().fetch_niche_videos(hashtag, max_items=20)`. Profile: `fetch_profile_videos(username)`. Comments: `fetch_video_comments(video_url)`. Falls back to pasted data if no token.
+1. **Pull the data.** Niche: `lib.ApifyClient().fetch_niche_videos(hashtag, max_items=20)`. Trending discovery: `fetch_trending_hashtags(country, industry)`. Profile: `fetch_profile(username)` and `fetch_profile_videos(username)`. Comments: `fetch_video_comments(video_url)`. Falls back to pasted data if no token.
 2. **Rank by performance.** Sort by plays, then engagement rate (likes+comments over plays). Normalize against the author's follower count so a small creator's breakout is not buried under a big account.
-3. **Extract the pattern.** For the top videos, name the shared hook (first-second shape), the sound, the format (talking-head, text-overlay, skit), and the length. That is the repeatable part.
+3. **Extract the pattern.** For the top videos, name the shared hook (first-second shape), the sound, the format (talking-head, text-overlay, skit), and the length. That is the repeatable part. Use `fetch_video_transcript(video_url)` on standout videos when available to read the spoken opening rather than relying only on the caption.
 4. **Note the sounds.** Recurring sounds across the top videos are a trend to ride; flag them for `tt-trend-mapper`.
 5. **Read the comments.** Cluster into questions, agreement, pushback. Recurring questions become video ideas (answer on camera); pinned/high-like comments show what the room cares about.
 6. **Build the action list.** Try-this (winning hook + sound), engage (specific commenters), answer-on-camera (a recurring question). Route to `tt-hook-scripter` / `tt-caption-writer`.
@@ -61,6 +61,9 @@ The read layer uses **Apify** (no login). Free token at `https://console.apify.c
 | `fetch_niche_videos(hashtag, max_items)` | top videos for a hashtag: text, plays, likes, comments, shares, author fans, sound |
 | `fetch_profile_videos(username, max_items)` | a profile's recent videos with the same fields |
 | `fetch_video_comments(video_url, max_items)` | comments (the engagement signal, since likers are private) |
+| `fetch_trending_hashtags(country, industry, time_period, max_items, rising_only)` | trending hashtags with post counts, views, and `trend_stage`; about 3 rows for a single industry |
+| `fetch_profile(username)` | public profile display name, 80-char bio, link, follower count, and verified status |
+| `fetch_video_transcript(video_url, language)` | spoken transcript and first-3-second hook from public captions |
 
 ## Hard rules
 
