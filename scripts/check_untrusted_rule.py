@@ -30,7 +30,6 @@ CITES = "references/untrusted-content.md"
 #: Skills whose input is content somebody else wrote.
 REQUIRED = {
     "tt-audience-insights",
-    "tt-content-planner",
     "tt-profile-optimizer",
     "tt-trend-mapper",
 }
@@ -38,8 +37,7 @@ REQUIRED = {
 #: Calls that return text somebody else wrote.
 READ_CALLS = re.compile(
     r"fetch_niche_videos|fetch_profile_videos|fetch_video_comments"
-    r"|fetch_sound|fetch_trending_sounds|fetch_trending_hashtags"
-    r"|fetch_profile|fetch_video_transcript"
+    r"|fetch_trending_hashtags|fetch_profile|fetch_video_transcript"
 )
 
 

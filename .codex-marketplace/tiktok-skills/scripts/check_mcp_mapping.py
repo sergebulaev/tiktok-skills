@@ -31,7 +31,6 @@ CLIENT = ROOT / "lib" / "apify_client.py"
 NORMALIZERS = (
     ("lib.apify_client", "_video"),
     ("lib.apify_client", "_comment"),
-    ("lib.apify_client", "_sound"),
     ("lib.apify_client", "_trending_hashtag"),
     ("lib.apify_client", "_profile"),
     ("lib.apify_client", "_transcript"),

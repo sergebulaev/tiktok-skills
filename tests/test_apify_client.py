@@ -7,11 +7,9 @@ from unittest.mock import patch
 from lib.apify_client import (
     ApifyClient,
     PROFILE,
-    SOUNDS,
     TRANSCRIPT,
     TRENDING_HASHTAGS,
     _profile,
-    _sound,
     _transcript,
     _trending_hashtag,
 )
@@ -20,56 +18,6 @@ from lib.apify_client import (
 class ApifyClientExtendedReadsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.client = ApifyClient(token="test-token")
-
-    def test_fetch_sound_normalizes_and_caches(self) -> None:
-        sample = [{
-            "clipId": "7439295283975702544",
-            "title": "luther",
-            "author": "Kendrick Lamar",
-            "userCount": 42100,
-            "durationSeconds": 30,
-            "isOriginal": False,
-            "isCommerceMusic": True,
-            "soundUrl": "https://www.tiktok.com/music/luther-7439295283975702544",
-        }]
-        with patch.object(self.client, "_run", return_value=sample) as mock_run:
-            first = self.client.fetch_sound("https://www.tiktok.com/music/luther-7439295283975702544")
-            second = self.client.fetch_sound("https://www.tiktok.com/music/luther-7439295283975702544")
-
-        self.assertEqual(mock_run.call_count, 1)
-        mock_run.assert_called_once_with(
-            SOUNDS,
-            {
-                "soundUrls": ["https://www.tiktok.com/music/luther-7439295283975702544"],
-                "outputMode": "sounds",
-                "maxSounds": 1,
-            },
-        )
-        self.assertEqual(first, second)
-        self.assertEqual(first["usage_count"], 42100)
-        self.assertTrue(first["is_commerce"])
-
-    def test_fetch_trending_sounds(self) -> None:
-        sample = [{
-            "clipId": "111",
-            "title": "rising beat",
-            "author": "dj",
-            "userCount": 3200,
-            "chart": "viral50",
-            "chartRank": 4,
-            "chartTrend": "up",
-            "shareUrl": "https://www.tiktok.com/music/rising-111",
-        }]
-        with patch.object(self.client, "_run", return_value=sample) as mock_run:
-            rows = self.client.fetch_trending_sounds(chart="viral50", max_items=10)
-
-        mock_run.assert_called_once_with(
-            SOUNDS,
-            {"trendingCharts": ["viral50"], "outputMode": "sounds", "maxSounds": 10},
-        )
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["chart_rank"], 4)
-        self.assertEqual(rows[0]["url"], "https://www.tiktok.com/music/rising-111")
 
     def test_fetch_trending_hashtags(self) -> None:
         sample = [{
@@ -97,12 +45,21 @@ class ApifyClientExtendedReadsTest(unittest.TestCase):
                 "timePeriod": "7",
                 "maxResults": 15,
                 "risingOnly": True,
+                "allIndustryLists": False,
             },
         )
         self.assertEqual(rows[0]["name"], "citytastetest")
         self.assertEqual(rows[0]["trend_stage"], "rising")
 
-    def test_fetch_profile_strips_at_and_handles_not_found(self) -> None:
+    def test_all_industries_merges_every_list_and_caches(self) -> None:
+        with patch.object(self.client, "_run", return_value=[]) as mock_run:
+            self.client.fetch_trending_hashtags()
+            self.client.fetch_trending_hashtags()
+
+        self.assertEqual(mock_run.call_count, 1)
+        self.assertTrue(mock_run.call_args.args[1]["allIndustryLists"])
+
+    def test_fetch_profile_strips_at_and_handles_unread_rows(self) -> None:
         sample = [{
             "profile_status": "found",
             "username": "nasa",
@@ -128,6 +85,9 @@ class ApifyClientExtendedReadsTest(unittest.TestCase):
             missing = self.client.fetch_profile("missing")
         self.assertIsNone(missing)
 
+        with patch.object(self.client, "_run", return_value=[{"profile_status": "blocked", "username": "walled"}]):
+            self.assertIsNone(self.client.fetch_profile("walled"))
+
     def test_fetch_video_transcript(self) -> None:
         sample = [{
             "videoId": "7720301765698047254",
@@ -136,6 +96,7 @@ class ApifyClientExtendedReadsTest(unittest.TestCase):
             "hook": "Ryan explains seat pockets",
             "transcript": "Ryan explains seat pockets\nSeat pockets are icky",
             "language": "en",
+            "captionLanguage": "es",
             "durationSeconds": 14,
         }]
         with patch.object(self.client, "_run", return_value=sample) as mock_run:
@@ -155,9 +116,19 @@ class ApifyClientExtendedReadsTest(unittest.TestCase):
         )
         self.assertEqual(tr["hook"], "Ryan explains seat pockets")
         self.assertEqual(tr["duration_seconds"], 14)
+        self.assertEqual(tr["language"], "es")
+
+    def test_video_without_captions_is_none(self) -> None:
+        row = {"videoId": "1", "status": "no_transcribable_audio", "transcript": None, "hook": None}
+        with patch.object(self.client, "_run", return_value=[row]):
+            self.assertIsNone(self.client.fetch_video_transcript("https://www.tiktok.com/@a/video/1"))
+
+    def test_missing_counts_stay_unknown(self) -> None:
+        self.assertIsNone(_profile({})["followers"])
+        self.assertIsNone(_trending_hashtag({})["posts"])
 
     def test_normalizers_accept_empty_dicts(self) -> None:
-        for fn in (_sound, _trending_hashtag, _profile, _transcript):
+        for fn in (_trending_hashtag, _profile, _transcript):
             self.assertIsInstance(fn({}), dict)
 
 
